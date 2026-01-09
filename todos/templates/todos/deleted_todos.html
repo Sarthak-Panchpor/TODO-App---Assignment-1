@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Deleted TODOs</title>
+</head>
+<body>
+
+<h2>Deleted TODOs</h2>
+
+<ul>
+    {% for todo in deleted_todos %}
+        <li>
+            <strong>{{ todo.title }}</strong>
+            <small>(Deleted at {{ todo.deleted_at }})</small>
+
+            <form method="post" action="{% url 'restore_todo' todo.id %}">
+                {% csrf_token %}
+                <button type="submit">Restore</button>
+            </form>
+        </li>
+    {% empty %}
+        <li>No deleted todos</li>
+    {% endfor %}
+</ul>
+
+<a href="{% url 'todo_list' %}">Back to TODOs</a>
+
+</body>
+</html>

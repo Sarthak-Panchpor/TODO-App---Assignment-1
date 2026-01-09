@@ -1,0 +1,274 @@
+    {% comment %} <!DOCTYPE html>
+    <html>
+    <head>
+        <title>TODO App</title>
+        <meta name="csrf-token" content="{{ csrf_token }}">
+
+        <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background: #f4f6f8;
+                padding: 40px;
+            }
+
+            .container {
+                max-width: 700px;
+                margin: auto;
+                background: white;
+                padding: 20px;
+                border-radius: 10px;
+            }
+
+            h1 {
+                text-align: center;
+            }
+
+            .add-form input {
+                width: 70%;
+                padding: 8px;
+            }
+
+            .add-form button {
+                padding: 8px 12px;
+            }
+
+            ul {
+                list-style: none;
+                padding: 0;
+            }
+
+            .todo-item {
+                background: #eef;
+                padding: 12px;
+                margin-bottom: 10px;
+                border-radius: 6px;
+            }
+
+            .todo-title {
+                font-weight: bold;
+            }
+
+            .actions button {
+                margin-right: 6px;
+                padding: 4px 8px;
+                cursor: pointer;
+            }
+
+            .completed {
+                text-decoration: line-through;
+                color: gray;
+            }
+
+            .history {
+                margin-top: 8px;
+                padding: 8px;
+                background: #fff;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+            }
+        </style>
+    </head>
+
+
+
+
+    <body>
+    <div class="container">
+
+        <h1>📝 My TODOs</h1>
+
+        <!-- ADD TODO -->
+        <form class="add-form"
+            hx-post="{% url 'create_todo' %}"
+            hx-target="#todo-list"
+            hx-swap="afterbegin"
+            hx-on="htmx:afterRequest: this.reset()">
+            {% csrf_token %}
+            <input type="text" name="title" placeholder="Enter todo title" required>
+            <input type="text" name="description" placeholder="Description (optional)">
+            <button type="submit">Add</button>
+        </form>
+
+        <hr>
+
+        <!-- TODO LIST -->
+        <ul id="todo-list">
+            {% for todo in todos %}
+                {% include "todos/partials/todo_item.html" %}
+            {% empty %}
+                <li>No todos yet</li>
+            {% endfor %}
+        </ul>
+
+    </div>
+    </body>
+    </html> {% endcomment %}
+
+
+
+
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="csrf-token" content="{{ csrf_token }}">
+
+        <title>TODO App
+        
+        </title>
+    
+
+        <div class="header">
+        <h1>My TODOs</h1>
+
+        <!-- Counter container -->
+    
+
+
+
+        <!-- HTMX -->
+        <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+        <script>
+            document.body.addEventListener('htmx:configRequest', (event) => {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+                event.detail.headers['X-CSRFToken'] = csrfToken;
+            });
+        </script>
+
+        <style>
+            * {
+                box-sizing: border-box;
+                font-family: "Inter", Arial, sans-serif;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                background: linear-gradient(135deg, #667eea, #764ba2);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 30px;
+            }
+
+            .app {
+                background: #ffffff;
+                width: 100%;
+                max-width: 720px;
+                border-radius: 16px;
+                padding: 24px;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            }
+
+            h1 {
+                margin-top: 0;
+                text-align: center;
+                font-weight: 600;
+                color: #333;
+            }
+
+            /* ADD FORM */
+            .add-form {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+
+            .add-form input {
+                flex: 1;
+                padding: 12px;
+                border-radius: 10px;
+                border: 1px solid #ddd;
+                font-size: 14px;
+            }
+
+            .add-form button {
+                padding: 12px 18px;
+                border: none;
+                border-radius: 10px;
+                background: #667eea;
+                color: white;
+                font-weight: 500;
+                cursor: pointer;
+            }
+
+            .add-form button:hover {
+                background: #5a67d8;
+            }
+
+            /* LIST */
+            ul {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            .empty {
+                text-align: center;
+                color: #777;
+                padding: 20px;
+            }
+
+
+
+            .header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+            margin-bottom: 24px;
+        }
+
+        #todo-counter {
+            margin-top: 6px;
+            font-size: 14px;
+            color: #555;
+            text-align: center;
+        }
+
+
+        </style>
+    </head>
+   
+
+    <body>
+
+    <div class="app">
+        <div id="todo-counter">
+            {{ completed }} / {{ total }} tasks completed
+        </div>
+         
+        <!-- CREATE TODO -->
+        <form class="add-form"
+            hx-post="{% url 'create_todo' %}"
+                hx-target="#todo-list"
+                hx-swap="afterbegin"
+                hx-on="htmx:afterRequest: this.reset()"
+                hx-trigger="submit"
+                hx-include="#counter-container"
+            
+            >
+            {% csrf_token %}
+            <input type="text" name="title" placeholder="What needs to be done?" required>
+            <input type="text" name="description" placeholder="Optional description">
+            <button type="submit">Add</button>
+        </form>
+        <a href="{% url 'deleted_todos' %}"
+    style="font-size:13px;color:#555;text-decoration:none">
+        View Deleted TODOs
+    </a>
+        <!-- TODO LIST -->
+        <ul id="todo-list">
+            {% for todo in todos %}
+                {% include "todos/partials/todo_item.html" %}
+            {% empty %}
+                <li class="empty">No TODOs yet. Add one above 👆</li>
+            {% endfor %}
+        </ul>
+    </div>
+    
+
+    </body>
+    </html>

@@ -1,0 +1,23 @@
+<li class="todo-card" id="todo-{{ todo.id }}">
+    <form hx-post="{% url 'update_todo' todo.id %}"
+          hx-target="#todo-{{ todo.id }}"
+          hx-swap="outerHTML">
+        {% csrf_token %}
+
+        <input type="text"
+               name="title"
+               value="{{ todo.title }}"
+               style="width:100%;padding:10px;margin-bottom:8px"
+               required>
+
+        <input type="text"
+               name="description"
+               value="{{ todo.description }}"
+               style="width:100%;padding:10px;margin-bottom:8px">
+
+        <button type="submit"
+                style="padding:8px 14px;border:none;border-radius:8px;background:#667eea;color:white">
+            Save
+        </button>
+    </form>
+</li>
